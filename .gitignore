@@ -1,0 +1,7 @@
+# メーカー配布物・展開物は再配布せず、READMEの公式URLとハッシュだけを記録する
+vendor/
+__pycache__/
+*.pyc
+.pytest_cache/
+tmp/
+tmp-pdf-render/
