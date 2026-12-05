@@ -33,8 +33,25 @@ SX1262のSPI/GPIO/I2Cにはアクセスせず、LoRa送信も行っていませ�
 | `scripts/usb-peripheral-prepare.sh` | boot設定をPeripheral向けに準備（明示承認後のみ実行、再起動はしない） |
 | `scripts/usb-host-restore.sh` | 保存したboot設定を厳密に原状復帰（再起動はしない） |
 | `tools/gnss_verify.py` | NMEAチェックサム受信と、読み取り専用CASIC `MON-VER` 照会 |
+| `tools/at6668_diag.py` | AT6668の受動診断と、文書化済み読み出し照会（MON-VER、Signal Mask、CFG-NAVBAND、CFG-NMEA、CFG-MSG） |
+| `tools/qzss_l1s_capture.py` | UARTを受信専用で連続記録し、`$QZQSM`をUTC受信時刻付きで抽出 |
+| `scripts/qzss-l1s-capture.sh` | 2026-12-08受信実験用の受動ロガー起動ラッパー |
+| `docs/at6668-qzss-l1s-investigation.md` | Q1S/L1S、CASICコマンド、Signal Mask、QZQSM出力設定の技術調査 |
 | `windows/start-ssh-virtual-com.ps1` | SSH＋com0com/com2tcp代替案の診断用補助。更新用途は未承認 |
 | `tests/test_gnss_verify.py` | CASBINフレーム・チェックサムのローカルテスト |
+
+## QZSS L1S / 災危通報の追加調査
+
+V6.3.8.0のQZSS L1Sと`$QZQSM`について、静的解析、読み出し専用診断ツール、12月8日実験用ロガーを追加しました。調査の結論、確認済み事項、推測、未解決事項は[技術調査ノート](docs/at6668-qzss-l1s-investigation.md)に分離しています。
+
+重要な中間結論は次のとおりです。
+
+1. GnssToolKit3の`QZSS Q1S`は仕様上の`QZSS L1S`に対応します。
+2. 実測`SM=00080CA9`では、V6.3.2定義上のL1S bit 22がOFFです。
+3. `QZQSM`の有効化方法は手元の仕様書とツールに存在せず、推測コマンドは実装・送信していません。
+4. 受信実験ロガーはUARTを受信専用で開き、GNSS設定、給電、SX1262を変更しません。
+
+2026-12-05のV6.3.8.0実機読み出しでは、`CFG-NAVBAND`が`signalBandAuto=1`、`sigidMask=0x00080CA9`を返し、TXT-SMと同じくL1S bit 22はOFFでした。`CFG-NMEA`はNMEA 4.11、`CFG-SATMASK`は正常応答しましたが、V6.3.2で定義された`CFG-MSG`全rate照会はACK-NACKでした。10秒の受信専用ロガー試験は9,413 bytes、NMEA 190/190文チェックサム正常、QZQSM 0文でした。詳細と実機JSONのSHA-256は技術調査ノートに記録しています。
 
 ## 調査結果
 
