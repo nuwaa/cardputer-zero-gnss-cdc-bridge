@@ -35,8 +35,11 @@ SX1262のSPI/GPIO/I2Cにはアクセスせず、LoRa送信も行っていませ�
 | `tools/gnss_verify.py` | NMEAチェックサム受信と、読み取り専用CASIC `MON-VER` 照会 |
 | `tools/at6668_diag.py` | AT6668の受動診断と、文書化済み読み出し照会（MON-VER、Signal Mask、CFG-NAVBAND、CFG-NMEA、CFG-MSG） |
 | `tools/qzss_l1s_capture.py` | UARTを受信専用で連続記録し、`$QZQSM`をUTC受信時刻付きで抽出 |
+| `tools/casic_raw_extract.py` | 既存`uart.raw`からCASIC/RXM2-SFRBXをオフライン抽出（デバイス通信なし） |
 | `scripts/qzss-l1s-capture.sh` | 2026-12-08受信実験用の受動ロガー起動ラッパー |
 | `docs/at6668-qzss-l1s-investigation.md` | Q1S/L1S、CASICコマンド、Signal Mask、QZQSM出力設定の技術調査 |
+| `docs/casictool-qzss-l1s-analysis.md` | `jclark/casictool`、RXM2-SFRBX、QZQSM非依存経路の静的調査 |
+| `LICENSES/casictool-MIT.txt` | 取り込んだCASIC parser参考実装のMITライセンス |
 | `windows/start-ssh-virtual-com.ps1` | SSH＋com0com/com2tcp代替案の診断用補助。更新用途は未承認 |
 | `tests/test_gnss_verify.py` | CASBINフレーム・チェックサムのローカルテスト |
 
@@ -50,6 +53,8 @@ V6.3.8.0のQZSS L1Sと`$QZQSM`について、静的解析、読み出し専用�
 2. 実測`SM=00080CA9`では、V6.3.2定義上のL1S bit 22がOFFです。
 3. `QZQSM`の有効化方法は手元の仕様書とツールに存在せず、推測コマンドは実装・送信していません。
 4. 受信実験ロガーはUARTを受信専用で開き、GNSS設定、給電、SX1262を変更しません。
+
+`jclark/casictool` の固定commitを追加調査し、既存ログ専用のCASIC抽出器を追加しました。上流はAT6558系を主対象とし、F8/AT6668向けにはメッセージID定義と汎用rate設定経路がありますが、QZSS L1SやRXM2-SFRBX payloadのデコーダはありません。AT6558向け設定CLIは取り込まず、MIT表記付きのストリーム解析部分だけを独立ツールへ反映しています。詳細は[追加調査ノート](docs/casictool-qzss-l1s-analysis.md)を参照してください。
 
 2026-12-05のV6.3.8.0実機読み出しでは、`CFG-NAVBAND`が`signalBandAuto=1`、`sigidMask=0x00080CA9`を返し、TXT-SMと同じくL1S bit 22はOFFでした。`CFG-NMEA`はNMEA 4.11、`CFG-SATMASK`は正常応答しましたが、V6.3.2で定義された`CFG-MSG`全rate照会はACK-NACKでした。10秒の受信専用ロガー試験は9,413 bytes、NMEA 190/190文チェックサム正常、QZQSM 0文でした。詳細と実機JSONのSHA-256は技術調査ノートに記録しています。
 
